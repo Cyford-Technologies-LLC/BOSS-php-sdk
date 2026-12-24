@@ -40,6 +40,10 @@ require __DIR__ . '/../src/Resources/Routing.php';
 require __DIR__ . '/../src/Resources/Funnels.php';
 require __DIR__ . '/../src/Resources/Agents.php';
 require __DIR__ . '/../src/Resources/Payments.php';
+require __DIR__ . '/../src/Resources/Media.php';
+require __DIR__ . '/../src/Resources/Social.php';
+require __DIR__ . '/../src/Resources/Stripe.php';
+require __DIR__ . '/../src/Resources/Vault.php';
 require __DIR__ . '/../src/Client.php';
 require __DIR__ . '/../src/WebhookHandler.php';
 
@@ -362,6 +366,17 @@ try {
 } catch (ValidationException $e) {
     check('auto_health_report_interval below 60s throws ValidationException', true);
 }
+
+// Vault: key slashes stay as path separators, everything else is encoded, and the signed client signs that path.
+$mockV = new MockHttpClient();
+$mockV->queue(200, ['success' => true, 'data' => ['key' => 'my_app/a b', 'value' => 'v']]);
+$mockV->queue(200, ['success' => true, 'data' => ['stored' => true]]);
+$bossV = new Client(['client_id' => 'c', 'client_secret' => 's', 'http_client' => $mockV]);
+$got = $bossV->vault()->get('my_app/a b');
+$bossV->vault()->set('my_app/x', 'secret', ['label' => 'L']);
+check('Vault::get() encodes each key segment', str_ends_with($mockV->requests[0]['url'], '/vault/secret/my_app/a%20b'));
+check('Vault::get() returns the value', ($got['value'] ?? null) === 'v');
+check('Vault::set() PUTs value and options', $mockV->requests[1]['method'] === 'PUT' && json_decode((string)$mockV->requests[1]['body'], true) === ['value' => 'secret', 'label' => 'L']);
 
 echo "\n" . ($failures === 0 ? "ALL PASSED\n" : "{$failures} FAILURE(S)\n");
 exit($failures === 0 ? 0 : 1);

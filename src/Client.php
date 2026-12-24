@@ -27,6 +27,7 @@ use ZeroAI\Boss\Sdk\Resources\Routing;
 use ZeroAI\Boss\Sdk\Resources\Sales;
 use ZeroAI\Boss\Sdk\Resources\Social;
 use ZeroAI\Boss\Sdk\Resources\Stripe;
+use ZeroAI\Boss\Sdk\Resources\Vault;
 use ZeroAI\Boss\Sdk\Resources\Visitors;
 use ZeroAI\Boss\Sdk\Resources\Webhooks;
 
@@ -46,7 +47,7 @@ use ZeroAI\Boss\Sdk\Resources\Webhooks;
 final class Client
 {
     /** Bump alongside the git tag/CHANGELOG entry on every release - sent as X-Client-Version on every request so BOSS can see which SDK version is actually in use (BOSS project 43 feature #113). */
-    public const VERSION = '0.2.6';
+    public const VERSION = '0.2.7';
 
     private Config $config;
 
@@ -69,6 +70,7 @@ final class Client
     private Media $media;
     private Social $social;
     private Stripe $stripe;
+    private Vault $vault;
 
     /** Recursion guard - health()->report() itself calls call(), which must not re-trigger the auto-report piggyback check. */
     private bool $autoHealthReportInProgress = false;
@@ -104,6 +106,7 @@ final class Client
         $this->media = new Media($this);
         $this->social = new Social($this);
         $this->stripe = new Stripe($this);
+        $this->vault = new Vault($this);
 
         $this->initAutoHealthReport();
     }
@@ -290,6 +293,11 @@ final class Client
     public function social(): Social
     {
         return $this->social;
+    }
+
+    public function vault(): Vault
+    {
+        return $this->vault;
     }
 
     public function stripe(): Stripe

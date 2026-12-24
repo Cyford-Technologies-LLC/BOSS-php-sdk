@@ -9,11 +9,8 @@ namespace ZeroAI\Boss\Sdk\Resources;
  * \ZeroAI\Boss\Sdk\WebhookHandler for verifying/parsing the deliveries this
  * receives.
  *
- * IMPORTANT: these routes are auth "token_or_session" - a signed-client
- * (client_id/client_secret) credential CANNOT call them, only a
- * bearer_token-configured Client. Configure a second Client with
- * bearer_token if your app otherwise uses a signed-client credential for
- * leads/customers/etc.
+ * A signed-client credential needs webhooks.read / webhooks.write. One locked to a
+ * company sees only its company's subscriptions and receives only its company's events.
  */
 final class Webhooks extends AbstractResource
 {
