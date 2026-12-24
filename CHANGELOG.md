@@ -3,6 +3,19 @@
 All notable changes to the BOSS PHP SDK. Format loosely follows Keep a Changelog.
 Compatibility matrix: SDK version → minimum BOSS API version.
 
+## [0.2.7] - 2026-12-24
+
+### Added
+- `Emails` resource — full email campaign and transactional message API:
+  `listCampaigns()`, `createCampaign()`, `getCampaign()`, `updateCampaign()`,
+  `deleteCampaign()`, `scheduleCampaign()`, `sendCampaign()`,
+  `getCampaignStats()`, `send()` (transactional), `listConfigs()`.
+  Routes: `GET/POST /email/campaigns`, `GET/PUT/DELETE /email/campaigns/{id}`,
+  `POST /email/campaigns/{id}/schedule`, `POST /email/campaigns/{id}/send`,
+  `GET /email/campaigns/{id}/stats`, `POST /email/transactional/send`,
+  `GET /email/configs`. (BOSS project 104 bugs 485/531)
+- `Client::emails()` accessor.
+
 ## [0.2.6] - 2026-09-05
 
 ### Added
