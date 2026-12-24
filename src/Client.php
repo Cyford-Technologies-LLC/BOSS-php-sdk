@@ -16,6 +16,7 @@ use ZeroAI\Boss\Sdk\Resources\Communications;
 use ZeroAI\Boss\Sdk\Resources\Contacts;
 use ZeroAI\Boss\Sdk\Resources\Customers;
 use ZeroAI\Boss\Sdk\Resources\Employees;
+use ZeroAI\Boss\Sdk\Resources\EmployeeSignIn;
 use ZeroAI\Boss\Sdk\Resources\ErrorsResource;
 use ZeroAI\Boss\Sdk\Resources\Financial;
 use ZeroAI\Boss\Sdk\Resources\Funnels;
@@ -73,6 +74,7 @@ final class Client
     private Stripe $stripe;
     private Vault $vault;
     private Employees $employees;
+    private EmployeeSignIn $employeeSignIn;
 
     /** Recursion guard - health()->report() itself calls call(), which must not re-trigger the auto-report piggyback check. */
     private bool $autoHealthReportInProgress = false;
@@ -110,6 +112,7 @@ final class Client
         $this->stripe = new Stripe($this);
         $this->vault = new Vault($this);
         $this->employees = new Employees($this);
+        $this->employeeSignIn = new EmployeeSignIn($this);
 
         $this->initAutoHealthReport();
     }
@@ -303,6 +306,17 @@ final class Client
         return $this->employees;
     }
 
+    public function employeeSignIn(): EmployeeSignIn
+    {
+        return $this->employeeSignIn;
+    }
+
+    /** The signed client id (never the secret); null for a bearer-token client. */
+    public function clientId(): ?string
+    {
+        return $this->config->clientId;
+    }
+
     public function vault(): Vault
     {
         return $this->vault;
@@ -408,7 +422,7 @@ final class Client
     }
 
     /** baseUrl is always .../api/v2 (default or integrator-configured) - strip that suffix to get the site root a multipart endpoint (which lives outside /api/v2) is served from. */
-    private function siteRootUrl(): string
+    public function siteRootUrl(): string
     {
         $base = $this->config->baseUrl;
         return str_ends_with($base, '/api/v2') ? substr($base, 0, -strlen('/api/v2')) : $base;

@@ -8,6 +8,7 @@ Compatibility matrix: SDK version → minimum BOSS API version.
 ### Added
 - `Vault` resource (`vault()->list/get/set/delete`). Server-side only.
 - `Employees` resource (`employees()->list/get/create/update/deactivate`).
+- `EmployeeSignIn` resource (`employeeSignIn()->start/exchange`) - "Sign in with BOSS" with PKCE.
 
 ### Changed
 - With a BOSS server that includes feature 228 part 1, a signed-client credential can call

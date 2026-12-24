@@ -45,6 +45,7 @@ require __DIR__ . '/../src/Resources/Social.php';
 require __DIR__ . '/../src/Resources/Stripe.php';
 require __DIR__ . '/../src/Resources/Vault.php';
 require __DIR__ . '/../src/Resources/Employees.php';
+require __DIR__ . '/../src/Resources/EmployeeSignIn.php';
 require __DIR__ . '/../src/Client.php';
 require __DIR__ . '/../src/WebhookHandler.php';
 
@@ -389,6 +390,18 @@ $bossE->employees()->update(7, ['phone' => '1']);
 $bossE->employees()->deactivate(7);
 check('Employees methods call the documented routes', array_map(static fn($r) => $r['method'] . ' ' . preg_replace('#^.*?/api/v2#', '', strtok($r['url'], '?')), $mockE->requests)
     === ['GET /crm/employees', 'GET /crm/employees/7', 'POST /crm/employees', 'PUT /crm/employees/7', 'POST /crm/employees/7/deactivate']);
+
+$mockS = new MockHttpClient();
+$mockS->queue(200, ['success' => true, 'data' => ['employee_id' => 7]]);
+$bossS = new Client(['client_id' => 'app_1', 'client_secret' => 'top-secret', 'base_url' => 'https://boss.example.com/api/v2', 'http_client' => $mockS]);
+$start = $bossS->employeeSignIn()->start('https://app.example.com/cb');
+parse_str((string)parse_url($start['url'], PHP_URL_QUERY), $q);
+check('Sign-in starts on the BOSS page with state and S256 PKCE, without the secret', str_starts_with($start['url'], 'https://boss.example.com/web/app_signin.php?')
+    && $q['client_id'] === 'app_1' && $q['state'] === $start['state'] && $q['code_challenge_method'] === 'S256'
+    && $q['code_challenge'] === rtrim(strtr(base64_encode(hash('sha256', $start['code_verifier'], true)), '+/', '-_'), '=')
+    && !str_contains($start['url'], 'top-secret') && !str_contains($start['url'], $start['code_verifier']));
+$bossS->employeeSignIn()->exchange('abc', $start['code_verifier'], 'https://app.example.com/cb');
+check('Sign-in exchange posts the code to the token route', str_ends_with(strtok($mockS->requests[0]['url'], '?'), '/api/v2/crm/employees/signin/token'));
 
 echo "\n" . ($failures === 0 ? "ALL PASSED\n" : "{$failures} FAILURE(S)\n");
 exit($failures === 0 ? 0 : 1);
