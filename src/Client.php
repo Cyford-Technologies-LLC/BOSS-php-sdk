@@ -12,6 +12,8 @@ use ZeroAI\Boss\Sdk\Exceptions\SdkException;
 use ZeroAI\Boss\Sdk\Exceptions\ValidationException;
 use ZeroAI\Boss\Sdk\Resources\Agents;
 use ZeroAI\Boss\Sdk\Resources\Booking;
+use ZeroAI\Boss\Sdk\Resources\Branding;
+use ZeroAI\Boss\Sdk\Resources\Companies;
 use ZeroAI\Boss\Sdk\Resources\Communications;
 use ZeroAI\Boss\Sdk\Resources\Contacts;
 use ZeroAI\Boss\Sdk\Resources\Customers;
@@ -73,6 +75,8 @@ final class Client
     private Social $social;
     private Stripe $stripe;
     private Vault $vault;
+    private Companies $companies;
+    private Branding $branding;
     private Employees $employees;
     private EmployeeSignIn $employeeSignIn;
 
@@ -111,6 +115,8 @@ final class Client
         $this->social = new Social($this);
         $this->stripe = new Stripe($this);
         $this->vault = new Vault($this);
+        $this->companies = new Companies($this);
+        $this->branding = new Branding($this);
         $this->employees = new Employees($this);
         $this->employeeSignIn = new EmployeeSignIn($this);
 
@@ -315,6 +321,16 @@ final class Client
     public function clientId(): ?string
     {
         return $this->config->clientId;
+    }
+
+    public function companies(): Companies
+    {
+        return $this->companies;
+    }
+
+    public function branding(): Branding
+    {
+        return $this->branding;
     }
 
     public function vault(): Vault

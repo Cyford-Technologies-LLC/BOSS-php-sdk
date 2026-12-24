@@ -44,6 +44,8 @@ require __DIR__ . '/../src/Resources/Media.php';
 require __DIR__ . '/../src/Resources/Social.php';
 require __DIR__ . '/../src/Resources/Stripe.php';
 require __DIR__ . '/../src/Resources/Vault.php';
+require __DIR__ . '/../src/Resources/Companies.php';
+require __DIR__ . '/../src/Resources/Branding.php';
 require __DIR__ . '/../src/Resources/Employees.php';
 require __DIR__ . '/../src/Resources/EmployeeSignIn.php';
 require __DIR__ . '/../src/Client.php';
@@ -402,6 +404,18 @@ check('Sign-in starts on the BOSS page with state and S256 PKCE, without the sec
     && !str_contains($start['url'], 'top-secret') && !str_contains($start['url'], $start['code_verifier']));
 $bossS->employeeSignIn()->exchange('abc', $start['code_verifier'], 'https://app.example.com/cb');
 check('Sign-in exchange posts the code to the token route', str_ends_with(strtok($mockS->requests[0]['url'], '?'), '/api/v2/crm/employees/signin/token'));
+
+$mockC = new MockHttpClient();
+foreach (range(1, 6) as $i) { $mockC->queue(200, ['success' => true, 'data' => []]); }
+$bossC = new Client(['client_id' => 'c', 'client_secret' => 's', 'http_client' => $mockC]);
+$bossC->companies()->list();
+$bossC->companies()->get(14);
+$bossC->companies()->create(['name' => 'Acme']);
+$bossC->companies()->update(14, ['city' => 'Atlanta']);
+$bossC->branding()->get();
+$bossC->branding()->save(['tagline' => 'Hi']);
+check('Companies and Branding call the documented routes', array_map(static fn($r) => $r['method'] . ' ' . preg_replace('#^.*?/api/v2#', '', strtok($r['url'], '?')), $mockC->requests)
+    === ['GET /tenant/companies', 'GET /tenant/companies/14', 'POST /tenant/companies', 'PATCH /tenant/companies/14', 'GET /crm/company-branding', 'PUT /crm/company-branding']);
 
 echo "\n" . ($failures === 0 ? "ALL PASSED\n" : "{$failures} FAILURE(S)\n");
 exit($failures === 0 ? 0 : 1);

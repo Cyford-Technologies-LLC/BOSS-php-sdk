@@ -7,6 +7,7 @@ Compatibility matrix: SDK version → minimum BOSS API version.
 
 ### Added
 - `Vault` resource (`vault()->list/get/set/delete`). Server-side only.
+- `Companies` (`companies()->list/get/create/update`) and `Branding` (`branding()->get/save`) resources.
 - `Employees` resource (`employees()->list/get/create/update/deactivate`).
 - `EmployeeSignIn` resource (`employeeSignIn()->start/exchange`) - "Sign in with BOSS" with PKCE.
 
