@@ -44,6 +44,7 @@ require __DIR__ . '/../src/Resources/Media.php';
 require __DIR__ . '/../src/Resources/Social.php';
 require __DIR__ . '/../src/Resources/Stripe.php';
 require __DIR__ . '/../src/Resources/Vault.php';
+require __DIR__ . '/../src/Resources/Employees.php';
 require __DIR__ . '/../src/Client.php';
 require __DIR__ . '/../src/WebhookHandler.php';
 
@@ -377,6 +378,17 @@ $bossV->vault()->set('my_app/x', 'secret', ['label' => 'L']);
 check('Vault::get() encodes each key segment', str_ends_with($mockV->requests[0]['url'], '/vault/secret/my_app/a%20b'));
 check('Vault::get() returns the value', ($got['value'] ?? null) === 'v');
 check('Vault::set() PUTs value and options', $mockV->requests[1]['method'] === 'PUT' && json_decode((string)$mockV->requests[1]['body'], true) === ['value' => 'secret', 'label' => 'L']);
+
+$mockE = new MockHttpClient();
+foreach (range(1, 5) as $i) { $mockE->queue(200, ['success' => true, 'data' => []]); }
+$bossE = new Client(['client_id' => 'c', 'client_secret' => 's', 'http_client' => $mockE]);
+$bossE->employees()->list(['status' => 'active']);
+$bossE->employees()->get(7);
+$bossE->employees()->create(['name' => 'Sam', 'email' => 'sam@example.com']);
+$bossE->employees()->update(7, ['phone' => '1']);
+$bossE->employees()->deactivate(7);
+check('Employees methods call the documented routes', array_map(static fn($r) => $r['method'] . ' ' . preg_replace('#^.*?/api/v2#', '', strtok($r['url'], '?')), $mockE->requests)
+    === ['GET /crm/employees', 'GET /crm/employees/7', 'POST /crm/employees', 'PUT /crm/employees/7', 'POST /crm/employees/7/deactivate']);
 
 echo "\n" . ($failures === 0 ? "ALL PASSED\n" : "{$failures} FAILURE(S)\n");
 exit($failures === 0 ? 0 : 1);

@@ -15,6 +15,7 @@ use ZeroAI\Boss\Sdk\Resources\Booking;
 use ZeroAI\Boss\Sdk\Resources\Communications;
 use ZeroAI\Boss\Sdk\Resources\Contacts;
 use ZeroAI\Boss\Sdk\Resources\Customers;
+use ZeroAI\Boss\Sdk\Resources\Employees;
 use ZeroAI\Boss\Sdk\Resources\ErrorsResource;
 use ZeroAI\Boss\Sdk\Resources\Financial;
 use ZeroAI\Boss\Sdk\Resources\Funnels;
@@ -71,6 +72,7 @@ final class Client
     private Social $social;
     private Stripe $stripe;
     private Vault $vault;
+    private Employees $employees;
 
     /** Recursion guard - health()->report() itself calls call(), which must not re-trigger the auto-report piggyback check. */
     private bool $autoHealthReportInProgress = false;
@@ -107,6 +109,7 @@ final class Client
         $this->social = new Social($this);
         $this->stripe = new Stripe($this);
         $this->vault = new Vault($this);
+        $this->employees = new Employees($this);
 
         $this->initAutoHealthReport();
     }
@@ -293,6 +296,11 @@ final class Client
     public function social(): Social
     {
         return $this->social;
+    }
+
+    public function employees(): Employees
+    {
+        return $this->employees;
     }
 
     public function vault(): Vault
