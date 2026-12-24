@@ -3,7 +3,7 @@
 All notable changes to the BOSS PHP SDK. Format loosely follows Keep a Changelog.
 Compatibility matrix: SDK version → minimum BOSS API version.
 
-## [0.2.7] - 2026-12-24
+## [0.2.8] - 2026-12-24
 
 ### Added
 - `Vault` resource (`vault()->list/get/set/delete`). Server-side only.
