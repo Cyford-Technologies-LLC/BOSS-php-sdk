@@ -7,9 +7,9 @@ namespace ZeroAI\Boss\Sdk\Resources;
  * BOSS project 43 feature #120. Wraps core/communications - server-triggered
  * email/SMS/push.
  *
- * IMPORTANT: these routes are auth "token_or_session" - a signed-client
- * (client_id/client_secret) credential CANNOT call them, only a
- * bearer_token-configured Client.
+ * sendEmail() also accepts a signed-client credential (communications.email.send) locked to
+ * a company; it sends only from that company's approved Mailgun sender. The other methods
+ * need a bearer_token-configured Client.
  */
 final class Communications extends AbstractResource
 {

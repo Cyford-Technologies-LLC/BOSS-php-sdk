@@ -12,9 +12,13 @@ use ZeroAI\Boss\Sdk\Exceptions\SdkException;
 use ZeroAI\Boss\Sdk\Exceptions\ValidationException;
 use ZeroAI\Boss\Sdk\Resources\Agents;
 use ZeroAI\Boss\Sdk\Resources\Booking;
+use ZeroAI\Boss\Sdk\Resources\Branding;
+use ZeroAI\Boss\Sdk\Resources\Companies;
 use ZeroAI\Boss\Sdk\Resources\Communications;
 use ZeroAI\Boss\Sdk\Resources\Contacts;
 use ZeroAI\Boss\Sdk\Resources\Customers;
+use ZeroAI\Boss\Sdk\Resources\Employees;
+use ZeroAI\Boss\Sdk\Resources\EmployeeSignIn;
 use ZeroAI\Boss\Sdk\Resources\ErrorsResource;
 use ZeroAI\Boss\Sdk\Resources\Financial;
 use ZeroAI\Boss\Sdk\Resources\Funnels;
@@ -27,6 +31,7 @@ use ZeroAI\Boss\Sdk\Resources\Routing;
 use ZeroAI\Boss\Sdk\Resources\Sales;
 use ZeroAI\Boss\Sdk\Resources\Social;
 use ZeroAI\Boss\Sdk\Resources\Stripe;
+use ZeroAI\Boss\Sdk\Resources\Vault;
 use ZeroAI\Boss\Sdk\Resources\Visitors;
 use ZeroAI\Boss\Sdk\Resources\Webhooks;
 
@@ -46,7 +51,7 @@ use ZeroAI\Boss\Sdk\Resources\Webhooks;
 final class Client
 {
     /** Bump alongside the git tag/CHANGELOG entry on every release - sent as X-Client-Version on every request so BOSS can see which SDK version is actually in use (BOSS project 43 feature #113). */
-    public const VERSION = '0.2.6';
+    public const VERSION = '0.2.8';
 
     private Config $config;
 
@@ -69,6 +74,11 @@ final class Client
     private Media $media;
     private Social $social;
     private Stripe $stripe;
+    private Vault $vault;
+    private Companies $companies;
+    private Branding $branding;
+    private Employees $employees;
+    private EmployeeSignIn $employeeSignIn;
 
     /** Recursion guard - health()->report() itself calls call(), which must not re-trigger the auto-report piggyback check. */
     private bool $autoHealthReportInProgress = false;
@@ -104,6 +114,11 @@ final class Client
         $this->media = new Media($this);
         $this->social = new Social($this);
         $this->stripe = new Stripe($this);
+        $this->vault = new Vault($this);
+        $this->companies = new Companies($this);
+        $this->branding = new Branding($this);
+        $this->employees = new Employees($this);
+        $this->employeeSignIn = new EmployeeSignIn($this);
 
         $this->initAutoHealthReport();
     }
@@ -292,6 +307,37 @@ final class Client
         return $this->social;
     }
 
+    public function employees(): Employees
+    {
+        return $this->employees;
+    }
+
+    public function employeeSignIn(): EmployeeSignIn
+    {
+        return $this->employeeSignIn;
+    }
+
+    /** The signed client id (never the secret); null for a bearer-token client. */
+    public function clientId(): ?string
+    {
+        return $this->config->clientId;
+    }
+
+    public function companies(): Companies
+    {
+        return $this->companies;
+    }
+
+    public function branding(): Branding
+    {
+        return $this->branding;
+    }
+
+    public function vault(): Vault
+    {
+        return $this->vault;
+    }
+
     public function stripe(): Stripe
     {
         return $this->stripe;
@@ -392,7 +438,7 @@ final class Client
     }
 
     /** baseUrl is always .../api/v2 (default or integrator-configured) - strip that suffix to get the site root a multipart endpoint (which lives outside /api/v2) is served from. */
-    private function siteRootUrl(): string
+    public function siteRootUrl(): string
     {
         $base = $this->config->baseUrl;
         return str_ends_with($base, '/api/v2') ? substr($base, 0, -strlen('/api/v2')) : $base;
