@@ -24,6 +24,7 @@ use ZeroAI\Boss\Sdk\Resources\Financial;
 use ZeroAI\Boss\Sdk\Resources\Funnels;
 use ZeroAI\Boss\Sdk\Resources\Health;
 use ZeroAI\Boss\Sdk\Resources\Leads;
+use ZeroAI\Boss\Sdk\Resources\Marketing;
 use ZeroAI\Boss\Sdk\Resources\Media;
 use ZeroAI\Boss\Sdk\Resources\Payments;
 use ZeroAI\Boss\Sdk\Resources\Products;
@@ -79,6 +80,7 @@ final class Client
     private Branding $branding;
     private Employees $employees;
     private EmployeeSignIn $employeeSignIn;
+    private Marketing $marketing;
 
     /** Recursion guard - health()->report() itself calls call(), which must not re-trigger the auto-report piggyback check. */
     private bool $autoHealthReportInProgress = false;
@@ -119,6 +121,7 @@ final class Client
         $this->branding = new Branding($this);
         $this->employees = new Employees($this);
         $this->employeeSignIn = new EmployeeSignIn($this);
+        $this->marketing = new Marketing($this);
 
         $this->initAutoHealthReport();
     }
@@ -315,6 +318,11 @@ final class Client
     public function employeeSignIn(): EmployeeSignIn
     {
         return $this->employeeSignIn;
+    }
+
+    public function marketing(): Marketing
+    {
+        return $this->marketing;
     }
 
     /** The signed client id (never the secret); null for a bearer-token client. */
