@@ -46,11 +46,15 @@ final class Marketing extends AbstractResource
     /**
      * Create a marketing campaign.
      *
-     * @param array $data Keys: name (required), tracking_code?, description?, start_date?, end_date?,
-     *                    budget?, status?, company_id?,
+     * @param array $data Keys: name (required), tracking_code (auto-generated if omitted),
+     *                    description?, start_date?, end_date?, budget?, status?, company_id?,
      *                    discount_code?, discount_type (percent|fixed|free|none)?, discount_value?,
      *                    discount_description?, max_uses?, public_title?, min_amount_cents?,
-     *                    applies_to?, first_customer_use_only?
+     *                    applies_to?, first_customer_use_only?,
+     *                    destination_url? (https only, must be on a domain approved for the company).
+     *                    The response includes tracking_url — e.g. https://zeroaiboss.com/go/TC36F088D4.
+     *                    Opening that link counts the click and 302-redirects to destination_url with
+     *                    UTM params, the discount code and a boss_click ID appended.
      */
     public function createCampaign(array $data): array
     {
@@ -60,7 +64,8 @@ final class Marketing extends AbstractResource
     /**
      * Update a marketing campaign.
      *
-     * @param array $data Any subset of createCampaign fields (name, discount_code, status, etc.)
+     * @param array $data Any subset of createCampaign fields (name, discount_code, status,
+     *                    destination_url, etc.). tracking_url is recomputed and returned.
      */
     public function updateCampaign(int $id, array $data): array
     {
