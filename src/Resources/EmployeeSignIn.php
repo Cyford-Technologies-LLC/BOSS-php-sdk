@@ -45,6 +45,23 @@ final class EmployeeSignIn extends AbstractResource
         ]);
     }
 
+    /**
+     * Complete the sign-in when exchange() returned second_step:true.
+     *
+     * @param int    $employeeId   From exchange() response
+     * @param int    $companyId    From exchange() response
+     * @param string $totpCode     6-digit code from the user's authenticator app
+     * @return array{verified:bool,employee_id:int,company_id:int}
+     */
+    public function verifyTotp(int $employeeId, int $companyId, string $totpCode): array
+    {
+        return $this->client->call('POST', '/crm/app-signin/verify-totp', [], [
+            'employee_id' => $employeeId,
+            'company_id'  => $companyId,
+            'totp_code'   => $totpCode,
+        ]);
+    }
+
     private static function base64Url(string $bytes): string
     {
         return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
