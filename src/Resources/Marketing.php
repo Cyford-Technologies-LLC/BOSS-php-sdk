@@ -172,6 +172,16 @@ final class Marketing extends AbstractResource
     }
 
     /**
+     * Return the number of people this campaign will reach, before anything is sent.
+     *
+     * Response: {email_campaign_id, audience, recipient_count, sample[]}
+     */
+    public function getEmailCampaignRecipients(int $id): array
+    {
+        return $this->client->call('GET', "/marketing/email-campaigns/{$id}/recipients");
+    }
+
+    /**
      * Create an email campaign.
      *
      * @param array $data Keys: name (required), template_id (required, int),
@@ -179,7 +189,10 @@ final class Marketing extends AbstractResource
      *                    marketing_campaign_id? (attaches BOSS tracking link + discount code),
      *                    subject? (overrides template subject), from_name?, reply_to?,
      *                    scheduled_at? (ISO 8601 — set status to scheduled),
-     *                    contact_filter_json? (JSON object — filter leads by status/industry/etc.),
+     *                    Audience (pick one):
+     *                      audience: "all"       — every marketing_consent=1 lead (default)
+     *                      lead_ids: [1,2,3]     — specific leads by id
+     *                      emails: ["a@b.com"]   — explicit addresses (bypasses leads table)
      *                    company_id?.
      */
     public function createEmailCampaign(array $data): array
@@ -190,7 +203,7 @@ final class Marketing extends AbstractResource
     /**
      * Update an email campaign. Only draft, scheduled, or paused campaigns can be updated.
      *
-     * @param array $data Any subset of createEmailCampaign fields.
+     * @param array $data Any subset of createEmailCampaign fields, including audience / lead_ids / emails.
      */
     public function updateEmailCampaign(int $id, array $data): array
     {
