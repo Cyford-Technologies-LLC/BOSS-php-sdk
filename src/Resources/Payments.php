@@ -35,6 +35,12 @@ final class Payments extends AbstractResource
         return $this->client->call('GET', '/payments/config');
     }
 
+    /** List payment transactions. Filters: company_id?, payment_intent_id?, status?, per_page?, page? */
+    public function transactions(array $query = []): array
+    {
+        return $this->client->call('GET', '/payments/transactions', $query);
+    }
+
     /**
      * Create a payment intent or subscription. POST /payments/payment-intents.
      *
