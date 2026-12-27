@@ -3,6 +3,42 @@
 All notable changes to the BOSS PHP SDK. Format loosely follows Keep a Changelog.
 Compatibility matrix: SDK version → minimum BOSS API version.
 
+## [0.5.0] - 2026-12-27
+
+### Added
+- `Leads::list()` / `Contacts::list()` now document `company_id:"all"` and
+  `company_ids:[..]` for cross-company lead/contact queries. Requires
+  `cross_company_leads` enabled on the SDK client (tenant admin setting).
+  Response now includes `per_page`, `page`, `total`, `pages` pagination metadata.
+- `Marketing::getCampaignClicks()` — clicks, leads and conversions grouped by
+  `source` and/or `post` for a campaign.
+  (`GET /marketing/campaigns/{id}/clicks?group_by=source,post`)
+- `Marketing::campaignLink($id, $params)` — builds a tracking URL with optional
+  add-on parameters: `source`/`s`, `post`, `medium`, `term`, `coupon`, plus any
+  `x_*` keys. Returns the finished link.
+- Email campaigns: `audience:"all_companies"` and `company_ids:[..]` audience
+  options (require `cross_company_leads`). `emails:[..]` items may now be objects
+  `{email, name, business, external_id}` for per-address metadata (lead created
+  on first click, not at send time).
+- Per-recipient tracking URLs: each email gets a unique `/go/{code}?r={token}` link.
+  Clicking it creates or updates the lead and records click attribution.
+
+### Changed
+- `/go/` link handler: tracking code is now extracted from the URL path, so a
+  `?code=COUPON` query string never shadows the BOSS tracking code (bug fix).
+- `/go/` accepts: `source`/`s`, `coupon`, `post`, `medium`, `term`, UTM params,
+  and `x_*` params. `source` → `utm_source`, `post` → `utm_content`. Params are
+  saved with the click.
+- `GET /marketing/templates` now returns active + draft templates by default
+  (previously active-only). Pass `status=archived` or `status=all` to adjust.
+
+### Fixed
+- Bug 544: `payment.completed` with `metadata.marketing_campaign_id` now
+  increments `conversions` on the campaign. Full refund via `payment.refunded`
+  decrements `conversions` back to zero (partial refund is not rolled back).
+- Audience `"all"` for email campaigns no longer requires `marketing_consent=1`
+  (was broken for existing tenants because the column defaults to 0).
+
 ## [0.4.1] - 2026-12-27
 
 ### Added

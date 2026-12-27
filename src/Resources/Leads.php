@@ -45,6 +45,17 @@ final class Leads extends AbstractResource
         );
     }
 
+    /**
+     * List leads for the credential's company.
+     *
+     * @param array $filters Supported: type (lead|customer|all), source, status,
+     *                       per_page (max 100), page.
+     *
+     * Multi-company (requires cross_company_leads enabled on the API client):
+     *   company_id: "all"       — all companies in the tenant
+     *   company_ids: [1,2,3]    — specific companies (pass as JSON-encoded string or array)
+     * Response includes paging meta: per_page, page, total, pages.
+     */
     public function list(array $filters = []): array
     {
         return $this->client->call('GET', '/crm/leads', $filters);

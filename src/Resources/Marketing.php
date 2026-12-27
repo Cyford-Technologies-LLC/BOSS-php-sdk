@@ -239,4 +239,58 @@ final class Marketing extends AbstractResource
     {
         return $this->client->call('GET', "/marketing/email-campaigns/{$id}/results");
     }
+
+    // ── Campaign click analytics ───────────────────────────────────────────────
+
+    /**
+     * Return clicks, leads and conversions grouped by source and/or post for a campaign.
+     *
+     * @param array $query Keys: group_by ("source" | "post" | "source,post", default "source"),
+     *                     limit (max rows, default 50, max 200).
+     */
+    public function getCampaignClicks(int $id, array $query = []): array
+    {
+        return $this->client->call('GET', "/marketing/campaigns/{$id}/clicks", $query);
+    }
+
+    /**
+     * Build a campaign tracking link with optional add-on parameters.
+     *
+     * Fetches the campaign's tracking_url from the API, then appends the provided
+     * parameters: source/s → utm_source, post → utm_content, medium → utm_medium,
+     * term → utm_term, coupon → coupon, plus any x_* parameters.
+     *
+     * @param int   $id     Marketing campaign id.
+     * @param array $params Supported: source, s, post, medium, term, coupon, plus x_* keys.
+     * @return string       The finished link, e.g. https://zeroaiboss.com/go/TC36F088D4?source=fb&post=jan-5
+     * @throws \ZeroAI\Boss\Sdk\Exceptions\ApiException if the campaign does not exist.
+     */
+    public function campaignLink(int $id, array $params = []): string
+    {
+        $campaign     = $this->getCampaign($id);
+        $trackingUrl  = (string)(($campaign['campaign'] ?? $campaign)['tracking_url'] ?? '');
+        if ($trackingUrl === '') {
+            return '';
+        }
+
+        // Allowed pass-through keys (sanitized to [a-zA-Z0-9_-])
+        $allowed = ['source', 's', 'post', 'medium', 'term', 'coupon'];
+        $query   = [];
+        foreach ($params as $k => $v) {
+            $k = (string)$k;
+            $v = preg_replace('/[^a-zA-Z0-9_-]/', '', substr((string)$v, 0, 40)) ?? '';
+            if ($v === '') {
+                continue;
+            }
+            if (in_array($k, $allowed, true) || strncmp($k, 'x_', 2) === 0) {
+                $query[$k] = $v;
+            }
+        }
+
+        if ($query === []) {
+            return $trackingUrl;
+        }
+        $sep = str_contains($trackingUrl, '?') ? '&' : '?';
+        return $trackingUrl . $sep . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+    }
 }
