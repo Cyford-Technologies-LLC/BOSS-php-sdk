@@ -3,19 +3,32 @@
 All notable changes to the BOSS PHP SDK. Format loosely follows Keep a Changelog.
 Compatibility matrix: SDK version → minimum BOSS API version.
 
-## [Unreleased]
+## [0.4.0] - 2026-12-27
+
+### Added
+- `Marketing::listTemplates/getTemplate/createTemplate/updateTemplate/deleteTemplate` —
+  CRUD for `message_templates` (channel: email or SMS). Variables such as `{{first_name}}`
+  are auto-detected from the template body.
+- `Marketing::previewTemplate` — render a template with sample values; no email is sent.
+- `Marketing::testTemplate` — send one test email to a given address
+  (scope: `marketing.send`).
+- `Marketing::listEmailCampaigns/getEmailCampaign/createEmailCampaign/updateEmailCampaign` —
+  email campaign CRUD. Attach a `template_id` and optionally a `marketing_campaign_id`
+  (auto-injects the BOSS tracking link, discount code, and UTM params).
+  Audience selection: `audience:"all"`, `lead_ids:[..]`, or `emails:[..]`.
+- `Marketing::getEmailCampaignRecipients` — count recipients before sending.
+- `Marketing::sendEmailCampaign` — send now or schedule (ISO 8601 `scheduled_at`).
+  Sends only to `marketing_consent=1` leads; `{{unsubscribe_url}}` and
+  `{{postal_address}}` auto-injected; `mailgun_optouts` checked before send.
+- `Marketing::getEmailCampaignResults` — delivery metrics: sent, delivered, opened,
+  clicked, bounced, unsubscribed, complained, plus per-recipient failure reasons.
+- `Communications::sendEmailTemplate` — convenience alias for `sendEmail` that
+  makes `template_id` + `variables` intent explicit.
+- New scopes: `marketing.templates.read`, `marketing.templates.write`, `marketing.send`.
 
 ### Fixed
 - Bug 543 follow-up: `Marketing::validatePromo()` and `Payments::validateDiscount()`
-  now cross-reference each other in their docblocks (both call the same
-  underlying PromoService; `validateDiscount()` exists only for the Stripe
-  one-time payment-intent flow, `validatePromo()` is the general-purpose one
-  new integrations should use).
-- Added `tests/api_surface_test.php` - a regression guard that asserts every
-  public method on every `Resources\*` class documented as of v0.3.1 still
-  exists. This is the specific mechanism bug 543 asked for: v0.3.0 silently
-  dropped `Payments::transactions()` when deduplicating two copies of it
-  (removed both instead of one), and nothing caught that before release.
+  now cross-reference each other in their docblocks.
 
 ## [0.2.8] - 2026-12-24
 

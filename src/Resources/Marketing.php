@@ -82,4 +82,147 @@ final class Marketing extends AbstractResource
     {
         return $this->client->call('DELETE', "/marketing/campaigns/{$id}");
     }
+
+    // ── Message templates ─────────────────────────────────────────────────────
+
+    /**
+     * List message templates.
+     *
+     * @param array $query Filters: channel (email|sms), status (default: active; pass 'all' for all),
+     *                     company_id.
+     */
+    public function listTemplates(array $query = []): array
+    {
+        return $this->client->call('GET', '/marketing/templates', $query);
+    }
+
+    /** Get a single message template by id. */
+    public function getTemplate(int $id): array
+    {
+        return $this->client->call('GET', "/marketing/templates/{$id}");
+    }
+
+    /**
+     * Create a message template.
+     *
+     * @param array $data Keys: name (required), channel (email|sms, default email),
+     *                    subject?, html_body?, text_body?,
+     *                    variables? (string[] — auto-detected from body if omitted),
+     *                    status (active|draft|archived), company_id?.
+     */
+    public function createTemplate(array $data): array
+    {
+        return $this->client->call('POST', '/marketing/templates', [], $data);
+    }
+
+    /**
+     * Update a message template.
+     *
+     * @param array $data Any subset of createTemplate fields.
+     */
+    public function updateTemplate(int $id, array $data): array
+    {
+        return $this->client->call('PATCH', "/marketing/templates/{$id}", [], $data);
+    }
+
+    /** Archive (soft-delete) a message template. Sets status to archived. */
+    public function deleteTemplate(int $id): array
+    {
+        return $this->client->call('DELETE', "/marketing/templates/{$id}");
+    }
+
+    /**
+     * Render a template with sample values and return the filled subject, html_body, and text_body.
+     * No email is sent.
+     *
+     * @param array $data Keys: sample_values (key/value map for {{placeholder}} substitution).
+     */
+    public function previewTemplate(int $id, array $data = []): array
+    {
+        return $this->client->call('POST', "/marketing/templates/{$id}/preview", [], $data);
+    }
+
+    /**
+     * Send one test email to a given address using a template with sample values filled in.
+     * Requires marketing.send scope.
+     *
+     * @param array $data Keys: test_email (required), sample_values (key/value map).
+     */
+    public function testTemplate(int $id, array $data): array
+    {
+        return $this->client->call('POST', "/marketing/templates/{$id}/test", [], $data);
+    }
+
+    // ── Email campaigns ───────────────────────────────────────────────────────
+
+    /**
+     * List email campaigns.
+     *
+     * @param array $query Filters: status, marketing_campaign_id, company_id.
+     */
+    public function listEmailCampaigns(array $query = []): array
+    {
+        return $this->client->call('GET', '/marketing/email-campaigns', $query);
+    }
+
+    /** Get a single email campaign by id. */
+    public function getEmailCampaign(int $id): array
+    {
+        return $this->client->call('GET', "/marketing/email-campaigns/{$id}");
+    }
+
+    /**
+     * Create an email campaign.
+     *
+     * @param array $data Keys: name (required), template_id (required, int),
+     *                    postal_address (required — CAN-SPAM physical address),
+     *                    marketing_campaign_id? (attaches BOSS tracking link + discount code),
+     *                    subject? (overrides template subject), from_name?, reply_to?,
+     *                    scheduled_at? (ISO 8601 — set status to scheduled),
+     *                    contact_filter_json? (JSON object — filter leads by status/industry/etc.),
+     *                    company_id?.
+     */
+    public function createEmailCampaign(array $data): array
+    {
+        return $this->client->call('POST', '/marketing/email-campaigns', [], $data);
+    }
+
+    /**
+     * Update an email campaign. Only draft, scheduled, or paused campaigns can be updated.
+     *
+     * @param array $data Any subset of createEmailCampaign fields.
+     */
+    public function updateEmailCampaign(int $id, array $data): array
+    {
+        return $this->client->call('PATCH', "/marketing/email-campaigns/{$id}", [], $data);
+    }
+
+    /**
+     * Send or schedule an email campaign.
+     *
+     * Omit scheduled_at (or pass null) to send immediately.
+     * Pass scheduled_at (ISO 8601 future time) to schedule.
+     * When sending, {{unsubscribe_url}} and {{postal_address}} are auto-injected;
+     * the campaign's linked marketing_campaign supplies {{discount_code}} and {{tracking_url}}.
+     * Only draft, scheduled, or paused campaigns can be sent.
+     *
+     * @param array $data Keys: scheduled_at? (ISO 8601 future time to schedule instead of send now).
+     */
+    public function sendEmailCampaign(int $id, array $data = []): array
+    {
+        return $this->client->call('POST', "/marketing/email-campaigns/{$id}/send", [], $data);
+    }
+
+    /**
+     * Get delivery results for an email campaign.
+     *
+     * Returns: sent, failed, delivered, opened, clicked, bounced, unsubscribed,
+     *          complained, total_recipients, status, failures (per-recipient errors).
+     * Note: delivered/opened/clicked/bounced/unsubscribed are populated by Mailgun
+     *       webhooks and may lag a few seconds behind a live send.
+     */
+    public function getEmailCampaignResults(int $id): array
+    {
+        return $this->client->call('GET', "/marketing/email-campaigns/{$id}/results");
+    }
 }
