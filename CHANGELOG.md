@@ -3,6 +3,20 @@
 All notable changes to the BOSS PHP SDK. Format loosely follows Keep a Changelog.
 Compatibility matrix: SDK version → minimum BOSS API version.
 
+## [Unreleased]
+
+### Fixed
+- Bug 543 follow-up: `Marketing::validatePromo()` and `Payments::validateDiscount()`
+  now cross-reference each other in their docblocks (both call the same
+  underlying PromoService; `validateDiscount()` exists only for the Stripe
+  one-time payment-intent flow, `validatePromo()` is the general-purpose one
+  new integrations should use).
+- Added `tests/api_surface_test.php` - a regression guard that asserts every
+  public method on every `Resources\*` class documented as of v0.3.1 still
+  exists. This is the specific mechanism bug 543 asked for: v0.3.0 silently
+  dropped `Payments::transactions()` when deduplicating two copies of it
+  (removed both instead of one), and nothing caught that before release.
+
 ## [0.2.8] - 2026-12-24
 
 ### Added

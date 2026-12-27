@@ -16,7 +16,12 @@ namespace ZeroAI\Boss\Sdk\Resources;
 final class Marketing extends AbstractResource
 {
     /**
-     * Validate a promo/discount code.
+     * Validate a promo/discount code. This is the general-purpose promo check
+     * (products, services, first-purchase-only codes, etc.) and the one new
+     * integrations should call. `Payments::validateDiscount()` hits the same
+     * underlying PromoService but only exists for the Stripe one-time
+     * payment-intent flow, where the amount is already known and the same
+     * promo_code is about to be handed to `createIntent()`.
      *
      * @param array $data Keys: code (required), amount_cents?, product_id?, service_id?,
      *                    service_type?, customer_email?, customer_ref?, is_first_purchase?,

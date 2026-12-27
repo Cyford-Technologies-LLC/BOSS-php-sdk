@@ -125,6 +125,11 @@ final class Payments extends AbstractResource
      * Validate a promo/discount code and return the quoted discount for a given amount.
      * Does NOT redeem the code — use this to preview the discount before creating an intent.
      *
+     * Kept specifically for the Stripe one-time payment-intent checkout flow in this
+     * class (same `promo_code` goes straight into `createIntent()` next). For anything
+     * else — products, services, first-purchase-only codes, non-Stripe flows — use
+     * `Marketing::validatePromo()` instead; both hit the same underlying PromoService.
+     *
      * @param array $data Keys: promo_code (string, required), amount_cents (int),
      *   customer_email? (string), company_id?
      * @return array Keys: valid (bool), campaign, quote (original_cents, discount_cents,
