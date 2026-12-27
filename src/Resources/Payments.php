@@ -35,12 +35,24 @@ final class Payments extends AbstractResource
         return $this->client->call('GET', '/payments/config');
     }
 
-    public function transactions(array $query = []): array
-    {
-        return $this->client->call('GET', '/payments/transactions', $query);
-    }
-
-    /** @param array $data e.g. amount_cents, currency, company_id. */
+    /**
+     * Create a payment intent or subscription. POST /payments/payment-intents.
+     *
+     * Backward compat: omit type and provider for the original Stripe one-time
+     * hold (unchanged behaviour). Feature 222 additions:
+     *   - type=subscription + provider=stripe → Stripe subscription (returns
+     *     setup_intent_id when no payment_method_id is supplied, subscription_id
+     *     when payment_method_id is supplied)
+     *   - type=one_time|subscription + provider=paypal → PayPal order/subscription
+     *     (requires return_url + cancel_url)
+     *
+     * @param array $data Keys: amount_cents (int, required), currency?, company_id?,
+     *   customer_email?, customer_name?, payment_method_id?, capture_method?,
+     *   type? (one_time|subscription), provider? (stripe|paypal),
+     *   stripe_customer_id?, interval?, interval_count?, return_url?, cancel_url?,
+     *   idempotency_key?, description?, metadata?,
+     *   promo_code? — optional discount/promo code (Stripe one-time only)
+     */
     public function createIntent(array $data): array
     {
         return $this->client->call('POST', '/payments/payment-intents', [], $data);
@@ -103,69 +115,58 @@ final class Payments extends AbstractResource
         return $this->client->call('POST', '/payments/test-transaction', [], $data);
     }
 
-    // ── Feature 222 additions ─────────────────────────────────────────────────
-
     /**
-     * Create a one-time or subscription payment via Stripe or PayPal.
+     * Validate a promo/discount code and return the quoted discount for a given amount.
+     * Does NOT redeem the code — use this to preview the discount before creating an intent.
      *
-     * @param array $data Keys: amount_cents, currency, type (one_time|subscription),
-     *   provider (stripe|paypal), interval?, interval_count?, stripe_customer_id?,
-     *   customer_email?, payment_method_id?, return_url?, cancel_url?,
-     *   idempotency_key?, metadata?, company_id?
+     * @param array $data Keys: promo_code (string, required), amount_cents (int),
+     *   customer_email? (string), company_id?
+     * @return array Keys: valid (bool), campaign, quote (original_cents, discount_cents,
+     *   final_cents, discount_type, discount_value, label, title)
      */
-    public function createPayment(array $data): array
+    public function validateDiscount(array $data): array
     {
-        return $this->client->call('POST', '/financial/payments/intents', [], $data);
+        return $this->client->call('POST', '/payments/discounts/validate', [], $data);
     }
 
-    /** Get a single PaymentIntent by id. */
-    public function getPayment(string $intentId): array
-    {
-        return $this->client->call('GET', "/financial/payments/intents/{$intentId}");
-    }
+    // ── Feature 222: Subscription CRUD ───────────────────────────────────────
 
     /**
-     * List subscriptions. Query: provider?, email?, status?, per_page?, company_id?
+     * List subscriptions. Query: provider? (default: stripe), email?, status?,
+     * per_page?, company_id?
      */
     public function listSubscriptions(array $filters = []): array
     {
-        return $this->client->call('GET', '/financial/payments/subscriptions', $filters);
+        return $this->client->call('GET', '/payments/subscriptions', $filters);
     }
 
+    /** Get a single subscription by provider id. */
     public function getSubscription(string $id): array
     {
-        return $this->client->call('GET', "/financial/payments/subscriptions/{$id}");
+        return $this->client->call('GET', "/payments/subscriptions/{$id}");
     }
 
     /**
      * Cancel a subscription.
-     * @param array $data Keys: immediate? (bool), company_id?
+     * @param array $data Keys: immediate? (bool, default false = cancel at period end), company_id?
      */
     public function cancelSubscription(string $id, array $data = []): array
     {
-        return $this->client->call('POST', "/financial/payments/subscriptions/{$id}/cancel", [], $data);
+        return $this->client->call('POST', "/payments/subscriptions/{$id}/cancel", [], $data);
     }
 
     /**
-     * Change the payment method on a subscription.
+     * Change the default payment method on a subscription.
      * @param array $data Keys: payment_method_id (required), company_id?
      */
     public function changeSubscriptionMethod(string $id, array $data): array
     {
-        return $this->client->call('POST', "/financial/payments/subscriptions/{$id}/payment-method", [], $data);
+        return $this->client->call('POST', "/payments/subscriptions/{$id}/payment-method", [], $data);
     }
 
-    /** List configured payment providers and their mode. */
+    /** List configured payment providers and their mode (Stripe, PayPal). */
     public function providers(array $query = []): array
     {
         return $this->client->call('GET', '/financial/payments/providers', $query);
-    }
-
-    /**
-     * Override transactions() to support payment_intent_id filter (feature 222 bug fix #5).
-     */
-    public function transactions(array $query = []): array
-    {
-        return $this->client->call('GET', '/payments/transactions', $query);
     }
 }
