@@ -40,4 +40,87 @@ final class Funnels extends AbstractResource
     {
         return $this->client->call('GET', '/funnels/entries', $query);
     }
+
+    // ── Feature 222 additions ─────────────────────────────────────────────────
+
+    /**
+     * Create a funnel.
+     * @param array $data Keys: name (required), trigger_type?, trigger_config?, is_active?, company_id?
+     */
+    public function create(array $data): array
+    {
+        return $this->client->call('POST', '/funnels', [], $data);
+    }
+
+    /** Get a single funnel (with stages). */
+    public function get(int $id): array
+    {
+        return $this->client->call('GET', "/funnels/{$id}");
+    }
+
+    /** Update a funnel. */
+    public function update(int $id, array $data): array
+    {
+        return $this->client->call('PATCH', "/funnels/{$id}", [], $data);
+    }
+
+    /** Deactivate (soft-delete) a funnel. */
+    public function delete(int $id): array
+    {
+        return $this->client->call('DELETE', "/funnels/{$id}");
+    }
+
+    /** Clone a funnel and its stages. body: name? */
+    public function copy(int $id, array $data = []): array
+    {
+        return $this->client->call('POST', "/funnels/{$id}/copy", [], $data);
+    }
+
+    /** Get funnel conversion stats. */
+    public function stats(int $id): array
+    {
+        return $this->client->call('GET', "/funnels/{$id}/stats");
+    }
+
+    /** List stages for a funnel. */
+    public function listStages(int $funnelId): array
+    {
+        return $this->client->call('GET', "/funnels/{$funnelId}/stages");
+    }
+
+    /** Add a stage. body: name, sort_order?, config? */
+    public function addStage(int $funnelId, array $data): array
+    {
+        return $this->client->call('POST', "/funnels/{$funnelId}/stages", [], $data);
+    }
+
+    /** Update a stage. */
+    public function updateStage(int $funnelId, int $stageId, array $data): array
+    {
+        return $this->client->call('PATCH', "/funnels/{$funnelId}/stages/{$stageId}", [], $data);
+    }
+
+    /** Remove a stage. */
+    public function removeStage(int $funnelId, int $stageId): array
+    {
+        return $this->client->call('DELETE', "/funnels/{$funnelId}/stages/{$stageId}");
+    }
+
+    /** Move an entry to a different stage. body: stage_id */
+    public function move(int $entryId, int $stageId): array
+    {
+        return $this->client->call('POST', "/funnels/entries/{$entryId}/move", [], ['stage_id' => $stageId]);
+    }
+
+    /** Drop an entry from a funnel. */
+    public function remove(int $entryId): array
+    {
+        return $this->client->call('DELETE', "/funnels/entries/{$entryId}");
+    }
+
+    /** Mark an entry as converted. body: amount?, metadata? */
+    public function convert(int $entryId, array $data = []): array
+    {
+        return $this->client->call('POST', "/funnels/entries/{$entryId}/convert", [], $data);
+    }
 }

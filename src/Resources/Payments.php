@@ -102,4 +102,70 @@ final class Payments extends AbstractResource
     {
         return $this->client->call('POST', '/payments/test-transaction', [], $data);
     }
+
+    // ── Feature 222 additions ─────────────────────────────────────────────────
+
+    /**
+     * Create a one-time or subscription payment via Stripe or PayPal.
+     *
+     * @param array $data Keys: amount_cents, currency, type (one_time|subscription),
+     *   provider (stripe|paypal), interval?, interval_count?, stripe_customer_id?,
+     *   customer_email?, payment_method_id?, return_url?, cancel_url?,
+     *   idempotency_key?, metadata?, company_id?
+     */
+    public function createPayment(array $data): array
+    {
+        return $this->client->call('POST', '/financial/payments/intents', [], $data);
+    }
+
+    /** Get a single PaymentIntent by id. */
+    public function getPayment(string $intentId): array
+    {
+        return $this->client->call('GET', "/financial/payments/intents/{$intentId}");
+    }
+
+    /**
+     * List subscriptions. Query: provider?, email?, status?, per_page?, company_id?
+     */
+    public function listSubscriptions(array $filters = []): array
+    {
+        return $this->client->call('GET', '/financial/payments/subscriptions', $filters);
+    }
+
+    public function getSubscription(string $id): array
+    {
+        return $this->client->call('GET', "/financial/payments/subscriptions/{$id}");
+    }
+
+    /**
+     * Cancel a subscription.
+     * @param array $data Keys: immediate? (bool), company_id?
+     */
+    public function cancelSubscription(string $id, array $data = []): array
+    {
+        return $this->client->call('POST', "/financial/payments/subscriptions/{$id}/cancel", [], $data);
+    }
+
+    /**
+     * Change the payment method on a subscription.
+     * @param array $data Keys: payment_method_id (required), company_id?
+     */
+    public function changeSubscriptionMethod(string $id, array $data): array
+    {
+        return $this->client->call('POST', "/financial/payments/subscriptions/{$id}/payment-method", [], $data);
+    }
+
+    /** List configured payment providers and their mode. */
+    public function providers(array $query = []): array
+    {
+        return $this->client->call('GET', '/financial/payments/providers', $query);
+    }
+
+    /**
+     * Override transactions() to support payment_intent_id filter (feature 222 bug fix #5).
+     */
+    public function transactions(array $query = []): array
+    {
+        return $this->client->call('GET', '/payments/transactions', $query);
+    }
 }
