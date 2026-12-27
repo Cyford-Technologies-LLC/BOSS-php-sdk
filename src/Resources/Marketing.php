@@ -190,8 +190,9 @@ final class Marketing extends AbstractResource
      *                    subject? (overrides template subject), from_name?, reply_to?,
      *                    scheduled_at? (ISO 8601 — set status to scheduled),
      *                    Audience (pick one):
-     *                      audience: "all"       — every marketing_consent=1 lead (default)
-     *                      lead_ids: [1,2,3]     — specific leads by id
+     *                      audience: "all"       — every lead not unsubscribed/bounced (default)
+     *                      audience: "consented" — only leads with marketing_consent=1 (opted in)
+     *                      lead_ids: [1,2,3]     — specific leads by id (skips only unsubscribed)
      *                      emails: ["a@b.com"]   — explicit addresses (bypasses leads table)
      *                    company_id?.
      */

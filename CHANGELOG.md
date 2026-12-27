@@ -3,6 +3,17 @@
 All notable changes to the BOSS PHP SDK. Format loosely follows Keep a Changelog.
 Compatibility matrix: SDK version → minimum BOSS API version.
 
+## [0.4.1] - 2026-12-27
+
+### Added
+- `Marketing::getEmailCampaignRecipients` — count recipients before sending
+  (was missing from the v0.4.0 tag).
+
+### Changed
+- `createEmailCampaign` / `updateEmailCampaign`: added `audience: "consented"` as a
+  valid audience value. `"all"` now means every lead not unsubscribed/bounced;
+  `"consented"` selects only leads with `marketing_consent=1`.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
