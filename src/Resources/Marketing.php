@@ -212,6 +212,16 @@ final class Marketing extends AbstractResource
     }
 
     /**
+     * Delete an email campaign. Only draft or paused campaigns can be deleted.
+     *
+     * @param int $id Campaign ID.
+     */
+    public function deleteEmailCampaign(int $id): array
+    {
+        return $this->client->call('DELETE', "/marketing/email-campaigns/{$id}");
+    }
+
+    /**
      * Send or schedule an email campaign.
      *
      * Omit scheduled_at (or pass null) to send immediately.
