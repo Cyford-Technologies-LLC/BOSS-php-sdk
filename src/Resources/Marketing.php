@@ -250,6 +250,79 @@ final class Marketing extends AbstractResource
         return $this->client->call('GET', "/marketing/email-campaigns/{$id}/results");
     }
 
+    /**
+     * Reject a campaign waiting for owner approval (pending_approval → draft).
+     * The SDK is allowed to reject — but not approve — campaigns.
+     * Approvals are CRM session-only (owner must approve in the CRM UI).
+     *
+     * @param string $rejectedBy Display name of the rejector (default 'owner').
+     * @return array{email_campaign:array}
+     */
+    public function rejectEmailCampaign(int $id, string $rejectedBy = 'owner'): array
+    {
+        return $this->client->call('POST', "/marketing/email-campaigns/{$id}/reject", [], ['rejected_by' => $rejectedBy]);
+    }
+
+    // ── Test groups ──────────────────────────────────────────────────────────
+
+    /**
+     * List all test groups.
+     *
+     * @return array{test_groups:array,count:int}
+     */
+    public function listTestGroups(array $query = []): array
+    {
+        return $this->client->call('GET', '/marketing/test-groups', $query);
+    }
+
+    /**
+     * Create a test group.
+     *
+     * @param array $data Keys: name (required), emails? (array or comma-separated string)
+     * @return array{test_group:array}
+     */
+    public function createTestGroup(array $data): array
+    {
+        return $this->client->call('POST', '/marketing/test-groups', [], $data);
+    }
+
+    /** Get a single test group by id. */
+    public function getTestGroup(int $id): array
+    {
+        return $this->client->call('GET', "/marketing/test-groups/{$id}");
+    }
+
+    /**
+     * Add one or more emails to a test group.
+     *
+     * @param string|string[] $emails Single address, array, or comma-separated string.
+     * @return array{test_group:array,added:int}
+     */
+    public function addTestGroupMembers(int $id, string|array $emails): array
+    {
+        return $this->client->call('POST', "/marketing/test-groups/{$id}/members", [], ['emails' => $emails]);
+    }
+
+    /**
+     * Remove a single email from a test group.
+     *
+     * @return array{test_group:array,removed:int}
+     */
+    public function removeTestGroupMember(int $id, string $email): array
+    {
+        return $this->client->call('DELETE', "/marketing/test-groups/{$id}/members", [], ['email' => $email]);
+    }
+
+    /**
+     * Delete a test group entirely.
+     *
+     * @return array{deleted:bool,id:int}
+     */
+    public function deleteTestGroup(int $id): array
+    {
+        return $this->client->call('DELETE', "/marketing/test-groups/{$id}");
+    }
+
     // ── Campaign click analytics ───────────────────────────────────────────────
 
     /**

@@ -51,8 +51,16 @@ use ZeroAI\Boss\Sdk\Resources\Webhooks;
  */
 final class Client
 {
-    /** Bump alongside the git tag/CHANGELOG entry on every release - sent as X-Client-Version on every request so BOSS can see which SDK version is actually in use (BOSS project 43 feature #113). */
-    public const VERSION = '0.5.1';
+    /**
+     * Bump alongside the git tag/CHANGELOG entry on every release - sent as X-Client-Version on every request so BOSS can see which SDK version is actually in use (BOSS project 43 feature #113).
+     *
+     * 0.5.2 (bug 555 / feature 236):
+     *   - Marketing: added rejectEmailCampaign() — SDK can reject pending_approval campaigns (approve is CRM-only)
+     *   - Marketing: added listTestGroups(), createTestGroup(), getTestGroup(), addTestGroupMembers(), removeTestGroupMember(), deleteTestGroup()
+     *   - Marketing::createEmailCampaign: tracking_url now auto-populated server-side when marketing_campaign_id is linked
+     *   - Marketing::createEmailCampaign: audience type validated server-side — unknown types return 422
+     */
+    public const VERSION = '0.5.2';
 
     private Config $config;
 
