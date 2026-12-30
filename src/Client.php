@@ -13,6 +13,7 @@ use ZeroAI\Boss\Sdk\Exceptions\ValidationException;
 use ZeroAI\Boss\Sdk\Resources\Agents;
 use ZeroAI\Boss\Sdk\Resources\Booking;
 use ZeroAI\Boss\Sdk\Resources\Branding;
+use ZeroAI\Boss\Sdk\Resources\Ads;
 use ZeroAI\Boss\Sdk\Resources\Companies;
 use ZeroAI\Boss\Sdk\Resources\Communications;
 use ZeroAI\Boss\Sdk\Resources\Contacts;
@@ -52,7 +53,7 @@ use ZeroAI\Boss\Sdk\Resources\Webhooks;
 final class Client
 {
     /** Bump alongside the git tag/CHANGELOG entry on every release - sent as X-Client-Version on every request so BOSS can see which SDK version is actually in use (BOSS project 43 feature #113). */
-    public const VERSION = '0.3.1';
+    public const VERSION = '0.4.0';
 
     private Config $config;
 
@@ -76,6 +77,7 @@ final class Client
     private Social $social;
     private Stripe $stripe;
     private Vault $vault;
+    private Ads $ads;
     private Companies $companies;
     private Branding $branding;
     private Employees $employees;
@@ -117,6 +119,7 @@ final class Client
         $this->social = new Social($this);
         $this->stripe = new Stripe($this);
         $this->vault = new Vault($this);
+        $this->ads = new Ads($this);
         $this->companies = new Companies($this);
         $this->branding = new Branding($this);
         $this->employees = new Employees($this);
@@ -329,6 +332,11 @@ final class Client
     public function clientId(): ?string
     {
         return $this->config->clientId;
+    }
+
+    public function ads(): Ads
+    {
+        return $this->ads;
     }
 
     public function companies(): Companies
